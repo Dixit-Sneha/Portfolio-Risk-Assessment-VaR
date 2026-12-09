@@ -1,14 +1,13 @@
 # Portfolio Risk Assessment & 1-Day 95% Value at Risk (VaR)
 
-A Python quantitative finance project measuring daily downside risk for an equal-weighted 4-stock US equity portfolio (`AAPL`, `MSFT`, `TSLA`, `GOOGL`) over `2020-01-01` to `2025-06-30` (`1,378` daily return observations) using parametric and non-parametric Value at Risk (VaR), Expected Shortfall (CVaR), drawdown analysis, and historical backtesting.
+An installable Python quantitative risk engine and analysis suite measuring daily downside risk for an equal-weighted 4-stock US equity portfolio (`AAPL`, `MSFT`, `TSLA`, `GOOGL`) over `2020-01-01` to `2025-06-30` (`1,378` daily return observations).
 
-## Key Features
+## Key Capabilities
 
-- **Market Data Retrieval (`yfinance` with `stooq` fallback)**: Fetches split- and dividend-adjusted daily closing prices and computes portfolio daily log returns.
-- **Distribution & Normality Diagnostics**: Compares Normal and Student's t fits via `scipy.stats`, runs a one-sample t-test on mean daily return, and tests normality using Jarque-Bera.
-- **1-Day 95% VaR & Expected Shortfall (CVaR)**: Computes parametric Normal VaR, Student's t VaR, Historical Simulation VaR, and corresponding 95% Expected Shortfall on a ₹100,000 notional portfolio.
-- **Diversification & Drawdown Analytics**: Quantifies portfolio volatility reduction vs. weighted individual volatilities and computes maximum drawdown and recovery duration.
-- **Backtesting & Rolling Risk**: Evaluates static VaR exception rates in return-space alongside a 60-day rolling historical VaR trajectory.
+- **Multi-Method 1-Day 95% VaR & Expected Shortfall (CVaR)**: Computes Parametric Normal VaR, Student's t VaR (`scipy.stats.t`), Historical Simulation VaR, and Normal/Historical Expected Shortfall.
+- **Formal Regulatory Backtesting**: Implements **Kupiec Proportion of Failures (POF)** likelihood-ratio coverage tests and **Christoffersen Markov Independence** clustering tests (`src/portfolio_risk.py`).
+- **Component Risk Decomposition & Performance Ratios**: Decomposes portfolio variance into per-asset Marginal/Component VaR contributions alongside annualized Sharpe and Sortino ratios.
+- **Reproducible CLI Pipeline (`portfolio-var`)**: Exports structured JSON (`var_report.json`) and CSV (`component_var.csv`) risk reports from live `yfinance`/`stooq` feeds or offline CSV files.
 
 ## Verified Results (`2020-01-01` to `2025-06-30`, `1,378` Trading Days)
 
@@ -27,39 +26,36 @@ A Python quantitative finance project measuring daily downside risk for an equal
 | Recovery Date & Duration | `2024-06-26` (`905` calendar days) |
 | VaR Backtest Exceptions (Normal / Historical) | `69 / 1,378` days (`5.01%`, expected `~5.00%`) |
 
-## Tech Stack
-
-- **Python 3.12+**
-- **Pandas & NumPy** for log-return transformation, correlation, and rolling risk windows
-- **SciPy (`stats`)** for Normal/Student-t fitting, Jarque-Bera, and t-tests
-- **yfinance & pandas-datareader** for historical OHLCV market data
-- **Matplotlib & Seaborn** for distribution, correlation, drawdown, and rolling VaR plots
-- **Pytest & Ruff** for automated verification
-
 ## Project Structure
 
 ```text
-Portfolio-Risk-Assessment-1-Day-95_-VaR-Calculation/
+Portfolio-Risk-Assessment-VaR/
 ├── .github/workflows/ci.yml      # Ruff lint and pytest CI
-├── src/portfolio_risk.py         # Tested log-return, VaR, ES, and drawdown functions
-├── tests/test_portfolio_risk.py  # Unit tests for VaR calculations and validation
-├── Sneha_Dixit_var.ipynb         # Reproducible analysis and visualization notebook
+├── src/
+│   ├── portfolio_risk.py         # VaR, ES, Kupiec POF, Christoffersen, Component VaR, Sharpe/Sortino
+│   └── cli.py                    # CLI pipeline outputting JSON/CSV risk reports
+├── tests/test_portfolio_risk.py  # Unit and CLI integration tests
+├── Sneha_Dixit_var.ipynb         # Interactive exploratory notebook
+├── pyproject.toml                # Installable package & tool config
 ├── requirements.txt
-└── README.md
+└── LICENSE
 ```
 
-## Setup & Verification
+## Installation & Usage
 
 ```bash
 python -m venv .venv
 # Activate virtual environment, then:
-pip install -r requirements.txt pytest ruff
+pip install -e . pytest ruff
+
+# Run CLI risk report
+python -m src.cli --tickers AAPL MSFT TSLA GOOGL --start 2020-01-01 --end 2025-06-30 --output-dir outputs
+
+# Verify code quality and tests
 ruff check src/ tests/
-pytest tests/ -v
+python -m pytest tests/ -v
 ```
 
-To run the notebook:
+## License
 
-```bash
-jupyter notebook Sneha_Dixit_var.ipynb
-```
+MIT License - see [LICENSE](LICENSE).

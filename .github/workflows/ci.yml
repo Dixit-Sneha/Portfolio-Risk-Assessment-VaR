@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   test:
-    name: Lint & Unit Tests
+    name: Lint, Package Install & Unit Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,8 +19,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - name: Install dependencies
-        run: pip install -r requirements.txt pytest ruff
+      - name: Install package and QA tools
+        run: pip install -e . pytest ruff
       - name: Lint with Ruff
         run: ruff check src/ tests/
       - name: Run pytest
