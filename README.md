@@ -38,7 +38,6 @@ Portfolio-Risk-Assessment-VaR/
 ├── Sneha_Dixit_var.ipynb         # Interactive exploratory notebook
 ├── pyproject.toml                # Installable package & tool config
 ├── requirements.txt
-└── LICENSE
 ```
 
 ## Installation & Usage
@@ -55,7 +54,3 @@ python -m src.cli --tickers AAPL MSFT TSLA GOOGL --start 2020-01-01 --end 2025-0
 ruff check src/ tests/
 python -m pytest tests/ -v
 ```
-
-## License
-
-MIT License - see [LICENSE](LICENSE).
