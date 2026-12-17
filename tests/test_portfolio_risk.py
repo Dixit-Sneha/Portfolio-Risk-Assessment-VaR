@@ -77,15 +77,30 @@ def test_cli_offline_csv_generates_reports(tmp_path: pathlib.Path) -> None:
     csv_file = tmp_path / "prices.csv"
     prices.to_csv(csv_file)
     out_dir = tmp_path / "out"
+    vis_dir = tmp_path / "visuals"
 
-    exit_code = cli_main(["--csv", str(csv_file), "--output-dir", str(out_dir)])
+    exit_code = cli_main(
+        [
+            "--csv",
+            str(csv_file),
+            "--currency",
+            "USD",
+            "--output-dir",
+            str(out_dir),
+            "--visuals-dir",
+            str(vis_dir),
+        ]
+    )
     assert exit_code == 0
     report_path = out_dir / "var_report.json"
     comp_path = out_dir / "component_var.csv"
     assert report_path.exists()
     assert comp_path.exists()
+    assert (vis_dir / "rolling_var_and_drawdown.png").exists()
+    assert (vis_dir / "return_distribution_fit.png").exists()
     report = json.loads(report_path.read_text(encoding="utf-8"))
     assert report["observations"] == 249
+    assert report["currency"] == "USD"
     assert "kupiec_normal" in report["backtesting"]
 
 
